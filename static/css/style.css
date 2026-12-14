@@ -906,6 +906,34 @@ html, body {
   line-height: 1.4;
 }
 
+.practical-script {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.practical-step {
+  display: flex;
+  gap: 10px;
+}
+
+.practical-num {
+  flex-shrink: 0;
+  min-width: 18px;
+}
+
+.practical-num::after {
+  content: '.';
+}
+
+.practical-hint {
+  margin: 14px 0 4px;
+  font-size: 15px;
+  line-height: 1.45;
+  opacity: 0.8;
+}
+
 .practical-instructor {
   display: flex;
   align-items: center;

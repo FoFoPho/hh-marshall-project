@@ -1,5 +1,6 @@
 import csv
 import os
+import re
 import io
 import json
 from datetime import datetime
@@ -131,6 +132,21 @@ def audio_url(module_id, section_num, item, lang=None):
         if os.path.exists(os.path.join(app.static_folder, rel_dir, base + ext)):
             return url_for('static', filename=f'{rel_dir}/{base}{ext}')
     return None
+
+
+@app.template_global()
+def practical_lines(text):
+    """Split practical text into [(number or '', line)] so the page shows the
+    same words the narrator reads: intro line, numbered steps, closing note
+    (a closing note starts on its own line in modules.json)."""
+    lines = []
+    for block in (text or '').split('\n'):
+        for part in re.split(r'(?:^|\s)(?=\d\.\s)', block):
+            part = part.strip()
+            m = re.match(r'(\d)\.\s+(.*)', part, re.S)
+            if part:
+                lines.append((m.group(1), m.group(2)) if m else ('', part))
+    return lines
 
 
 def build_steps(module):
