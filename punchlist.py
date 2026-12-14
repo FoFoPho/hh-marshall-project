@@ -330,7 +330,7 @@ def _restore_args(videos):
 @bp.route('/r/<token>')
 def reviewer_page(token):
     reviewer = get_reviewer(token)
-    videos = load_videos()
+    videos = [v for v in load_videos() if not v.get('hidden')]  # old versions stay in the data, not the picker
     with conn() as c:
         mine = c.execute('SELECT * FROM reports WHERE reviewer_id = ? ORDER BY id DESC',
                          (reviewer['id'],)).fetchall()
