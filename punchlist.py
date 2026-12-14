@@ -636,6 +636,27 @@ def export_json():
     return jsonify({'reports': reports, 'signoffs': signoffs})
 
 
+@bp.route('/api/mark', methods=['POST'])
+def api_mark():
+    """Token-authenticated status update (used by HUB when a fix ships)."""
+    if not _export_allowed():
+        abort(403)
+    data = request.get_json(silent=True) or {}
+    status = data.get('status', 'fixed')
+    ids = [int(i) for i in data.get('ids', []) if str(i).isdigit()]
+    fixed_in = (data.get('fixed_in') or '').strip()
+    note = (data.get('note') or '').strip()
+    if status not in STATUSES or not ids:
+        return jsonify({'error': 'need ids and a valid status'}), 400
+    with conn() as c:
+        for rid in ids:
+            c.execute('UPDATE reports SET status = ?, fixed_in = COALESCE(?, fixed_in) WHERE id = ?',
+                      (status, fixed_in or None, rid))
+            log_event(c, rid, 'HUB', f'status:{status}',
+                      ' | '.join(x for x in (note, f'fixed in {fixed_in}' if fixed_in else '') if x))
+    return jsonify({'updated': ids, 'status': status, 'fixed_in': fixed_in})
+
+
 @bp.route('/export/file/<int:attachment_id>')
 def export_file(attachment_id):
     if not _export_allowed():
