@@ -174,6 +174,39 @@ def current_module():
     return _videos_config().get('current_module')
 
 
+def _live_youtube_ids():
+    """YouTube ids the course site is actually serving, per (module, language)."""
+    live = {}
+    for m in load_modules():
+        for lang, key in (('en', 'video_url'), ('es', 'video_url_es')):
+            for u in _find_values(m, key):
+                live[(m.get('id'), lang)] = u.split('v=')[-1].split('&')[0]
+    return live
+
+
+def _find_values(o, key):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k == key and isinstance(v, str):
+                yield v
+            else:
+                yield from _find_values(v, key)
+    elif isinstance(o, list):
+        for x in o:
+            yield from _find_values(x, key)
+
+
+def reviewer_videos():
+    """Videos reviewers can pick: if the site serves a version of a module, older versions of it are hidden."""
+    live = _live_youtube_ids()
+    videos = load_videos()
+    has_live = {(v['module'], v['language']) for v in videos if live.get((v['module'], v['language'])) == v['youtube_id']}
+    return [v for v in videos
+            if not v.get('hidden')
+            and ((v['module'], v['language']) not in has_live
+                 or live.get((v['module'], v['language'])) == v['youtube_id'])]
+
+
 def video_by_id(video_id):
     return next((v for v in load_videos() if v['id'] == video_id), None)
 
@@ -330,7 +363,7 @@ def _restore_args(videos):
 @bp.route('/r/<token>')
 def reviewer_page(token):
     reviewer = get_reviewer(token)
-    videos = [v for v in load_videos() if not v.get('hidden')]  # old versions stay in the data, not the picker
+    videos = reviewer_videos()
     with conn() as c:
         mine = c.execute('SELECT * FROM reports WHERE reviewer_id = ? ORDER BY id DESC',
                          (reviewer['id'],)).fetchall()
