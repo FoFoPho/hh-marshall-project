@@ -510,6 +510,25 @@ def admin():
                            sev_labels=_labels(SEVERITIES), role_labels=_labels(ROLES))
 
 
+@bp.route('/admin/bulk', methods=['POST'])
+@supervisor_only
+def admin_bulk():
+    status = request.form.get('status')
+    fixed_in = (request.form.get('fixed_in') or '').strip()
+    note = (request.form.get('note') or '').strip()
+    ids = [int(i) for i in request.form.getlist('ids') if i.isdigit()]
+    if status in STATUSES and ids:
+        with conn() as c:
+            for rid in ids:
+                if fixed_in:
+                    c.execute('UPDATE reports SET status = ?, fixed_in = ? WHERE id = ?', (status, fixed_in, rid))
+                else:
+                    c.execute('UPDATE reports SET status = ? WHERE id = ?', (status, rid))
+                log_event(c, rid, 'HUB', f'status:{status}',
+                          ' | '.join(x for x in (note, f'fixed in {fixed_in}' if fixed_in else '') if x))
+    return redirect(request.referrer or url_for('punchlist.admin'))
+
+
 @bp.route('/admin/report/<int:report_id>', methods=['GET', 'POST'])
 @supervisor_only
 def admin_report(report_id):
