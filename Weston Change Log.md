@@ -6,7 +6,7 @@ Source: Weston's email, Tue 11/17/2026 8:50 AM ("These are the errors I could se
 Baseline before any Weston change: git commit `0b3f3fe` on main (all site text/content). Restore a file with `git checkout 0b3f3fe -- <file>`.
 Video baseline: Module 1 EN v3 (YouTube KJMhsUdbdo4), ES v3 (6mGEWakqWEk).
 
-STATUS: Forrest gave the go-ahead Dec 14 2026. Items 3, 4 and 5 applied on the site, audio included; video items 1 and 2 are in the Module 1 timeline awaiting Forrest review.
+STATUS: Forrest gave the go-ahead Dec 14 2026. Items 3, 4 and 5 applied on the site, audio included; video items 1 and 2 are live in Module 1 v4 (EN ruz5abqzyEY, ES jwGvbwuiWLg).
 
 | # | Module | Weston's note | Proposed change | Status | Original (to revert) | New |
 |---|--------|---------------|-----------------|--------|----------------------|-----|
